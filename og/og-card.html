@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!--
+  Quelle des Vorschaubilds fuer geteilte Links (og-image.png, 1200 x 630).
+  Neu erzeugen (aus sorion-ui):
+    "C:/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --hide-scrollbars
+      --force-device-scale-factor=1 --window-size=1200,630 --screenshot=og-image.png og/og-card.html
+  Die Zahlen im Bild sind eine Darstellung der Oberflaeche, keine Live-Werte.
+-->
+<html lang="en"><head><meta charset="utf-8">
+<title>SORION link preview</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  :root { --bg:#0d0d1a; --border:#2a2a45; --purple:#b060ff; --text:#e8e8ff; --text2:#9090c0;
+          --up:#00f5a0; --down:#ff2d78; --limited:#ffb830; --rare:#ff5555; --sr:#7090ff; }
+  html, body { margin:0; width:1200px; height:630px; overflow:hidden; background:var(--bg); }
+  .c { position:relative; width:1200px; height:630px; overflow:hidden; color:var(--text);
+       font-family:'Exo 2', sans-serif;
+       background:
+         radial-gradient(820px 520px at 12% -12%, rgba(176,96,255,.30), transparent 62%),
+         radial-gradient(720px 520px at 100% 112%, rgba(112,144,255,.20), transparent 60%),
+         #0d0d1a; }
+  .grid { position:absolute; inset:0;
+          background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+                            linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+          background-size: 40px 40px;
+          -webkit-mask-image: radial-gradient(ellipse at 30% 25%, #000 25%, transparent 78%); }
+
+  /* ── links: Marke, Schlagzeile, Funktionen ── */
+  .brand { position:absolute; left:64px; top:46px; }
+  .word { font-family:'Orbitron'; font-weight:900; font-size:34px; letter-spacing:.06em; line-height:1;
+          text-shadow:0 0 26px rgba(176,96,255,.45); }
+  .word span { color:var(--purple); }
+  .tag { margin-top:8px; font-family:'Share Tech Mono'; font-size:14px; letter-spacing:.24em; color:var(--text2); }
+
+  h1 { position:absolute; left:64px; top:150px; margin:0; width:640px;
+       font-family:'Orbitron'; font-weight:900; font-size:52px; line-height:1.1; letter-spacing:.005em; }
+  h1 .acc { color:var(--purple); text-shadow:0 0 34px rgba(176,96,255,.6); }
+
+  .sub { position:absolute; left:64px; top:338px; width:580px;
+         font-size:21px; line-height:1.45; color:#c6c6ea; font-weight:400; }
+
+  .chips { position:absolute; left:64px; top:430px; width:620px; display:flex; flex-wrap:wrap; gap:10px; }
+  .chip { font-family:'Share Tech Mono'; font-size:15px; letter-spacing:.05em; padding:7px 13px;
+          border-radius:7px; border:1px solid; }
+  .chip.g { color:var(--up);      border-color:rgba(0,245,160,.55);  background:rgba(0,245,160,.10); }
+  .chip.p { color:#d3a8ff;        border-color:rgba(176,96,255,.60); background:rgba(176,96,255,.13); }
+  .chip.o { color:var(--limited); border-color:rgba(255,184,48,.55); background:rgba(255,184,48,.10); }
+  .chip.b { color:#9fb4ff;        border-color:rgba(112,144,255,.60);background:rgba(112,144,255,.12); }
+
+  /* ── unten: Kennzahlen-Leiste ── */
+  .bottom { position:absolute; left:0; right:0; bottom:0; height:62px; display:flex; align-items:center; gap:34px;
+            padding:0 64px; border-top:1px solid var(--border); background:rgba(9,9,20,.78);
+            font-family:'Share Tech Mono'; font-size:16px; letter-spacing:.09em; color:var(--text2); }
+  .bottom b { color:var(--text); font-weight:normal; }
+  .bottom .dot { color:var(--purple); }
+  .bottom .url { margin-left:auto; color:var(--up); letter-spacing:.06em; font-size:18px; }
+
+  /* ── rechts: Produktansicht ── */
+  .panel { position:absolute; left:716px; top:70px; width:428px; height:318px; box-sizing:border-box;
+           padding:22px 24px; border-radius:14px; border:1px solid #34345c;
+           background:linear-gradient(180deg, #181830, #111120);
+           box-shadow:0 34px 90px rgba(0,0,0,.6), 0 0 60px rgba(176,96,255,.10); }
+  .plabel { font-family:'Share Tech Mono'; font-size:13px; letter-spacing:.2em; color:var(--purple); }
+  .prow { display:flex; align-items:center; gap:12px; margin-top:8px; }
+  .pval { font-family:'Orbitron'; font-weight:700; font-size:34px; letter-spacing:.02em; }
+  .pchip { font-family:'Share Tech Mono'; font-size:14px; font-weight:700; padding:3px 9px; border-radius:5px;
+           color:var(--down); background:rgba(255,45,120,.14); border:1px solid rgba(255,45,120,.4); }
+  .bars { display:flex; align-items:flex-end; gap:12px; height:132px; margin-top:20px;
+          border-bottom:1px solid var(--border); }
+  .bar { flex:1; display:flex; flex-direction:column; border-radius:4px 4px 0 0; overflow:hidden; }
+  .bar i { display:block; width:100%; }
+  .days { display:flex; gap:12px; margin-top:6px; font-family:'Share Tech Mono'; font-size:12px; color:var(--text2); }
+  .days span { flex:1; text-align:center; }
+  .legend { margin-top:12px; font-family:'Share Tech Mono'; font-size:12.5px; color:var(--text2); display:flex; gap:14px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+
+  .tile { position:absolute; box-sizing:border-box; padding:14px 16px; border-radius:12px;
+          border:1px solid #3c3c68; background:linear-gradient(180deg, #1b1b34, #14142a);
+          box-shadow:0 22px 56px rgba(0,0,0,.65); }
+  .tlabel { font-family:'Share Tech Mono'; font-size:12px; letter-spacing:.18em; color:var(--text2); }
+  .tval { font-family:'Orbitron'; font-weight:700; font-size:26px; margin-top:6px; }
+  .tsub { font-family:'Share Tech Mono'; font-size:13px; margin-top:4px; }
+  .t1 { left:736px; top:404px; width:200px; }
+  .t2 { left:952px; top:420px; width:196px; }
+</style></head>
+<body><div class="c">
+  <div class="grid"></div>
+
+  <div class="brand">
+    <div class="word">SORION<span>_</span></div>
+    <div class="tag">SORARE MARKET INTELLIGENCE</div>
+  </div>
+
+  <h1>Know what<br>your cards are<br><span class="acc">really worth.</span></h1>
+
+  <div class="sub">Fair values from real manager sales, market volume and your portfolio's P&amp;L for every Sorare card.</div>
+
+  <div class="chips">
+    <span class="chip g">FMV from real sales</span>
+    <span class="chip p">Market volume</span>
+    <span class="chip o">Portfolio P&amp;L</span>
+    <span class="chip b">Reward thresholds</span>
+  </div>
+
+  <div class="panel">
+    <div class="plabel">// TRADING VOLUME &middot; LAST 7 DAYS</div>
+    <div class="prow"><div class="pval">&euro;675.0k</div><div class="pchip">&#9660; 9.3%</div></div>
+    <div class="bars">
+      <div class="bar" style="height:84%"><i style="height:13%;background:var(--sr)"></i><i style="height:17%;background:var(--rare)"></i><i style="height:70%;background:var(--limited)"></i></div>
+      <div class="bar" style="height:30%"><i style="height:10%;background:var(--sr)"></i><i style="height:14%;background:var(--rare)"></i><i style="height:76%;background:var(--limited)"></i></div>
+      <div class="bar" style="height:29%"><i style="height:12%;background:var(--sr)"></i><i style="height:15%;background:var(--rare)"></i><i style="height:73%;background:var(--limited)"></i></div>
+      <div class="bar" style="height:19%"><i style="height:9%;background:var(--sr)"></i><i style="height:13%;background:var(--rare)"></i><i style="height:78%;background:var(--limited)"></i></div>
+      <div class="bar" style="height:26%"><i style="height:14%;background:var(--sr)"></i><i style="height:22%;background:var(--rare)"></i><i style="height:64%;background:var(--limited)"></i></div>
+      <div class="bar" style="height:30%"><i style="height:16%;background:var(--sr)"></i><i style="height:24%;background:var(--rare)"></i><i style="height:60%;background:var(--limited)"></i></div>
+      <div class="bar" style="height:100%"><i style="height:27%;background:var(--sr)"></i><i style="height:22%;background:var(--rare)"></i><i style="height:51%;background:var(--limited)"></i></div>
+    </div>
+    <div class="days"><span>Fri</span><span>Sat</span><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span></div>
+    <div class="legend"><span><i style="background:var(--limited)"></i>Limited</span><span><i style="background:var(--rare)"></i>Rare</span><span><i style="background:var(--sr)"></i>Super Rare</span></div>
+  </div>
+
+  <div class="tile t1">
+    <div class="tlabel">FAIR MARKET VALUE</div>
+    <div class="tval">&euro;12.40</div>
+    <div class="tsub" style="color:var(--up)">&#9650; +4.2% &middot; 7d</div>
+    <svg width="168" height="30" viewBox="0 0 168 30" style="display:block;margin-top:6px">
+      <polyline fill="none" stroke="#00f5a0" stroke-width="2.2" stroke-linejoin="round"
+        points="0,24 18,22 34,25 52,18 70,20 88,14 106,16 124,10 142,12 168,4"/>
+    </svg>
+  </div>
+
+  <div class="tile t2">
+    <div class="tlabel">PORTFOLIO P&amp;L</div>
+    <div class="tval" style="color:var(--up)">+&euro;184.20</div>
+    <div class="tsub" style="color:var(--text2)">after 5% sale fee</div>
+  </div>
+
+  <div class="bottom">
+    <span><b>50,000+</b> cards valued</span><span class="dot">&#9670;</span>
+    <span>accuracy <b>published daily</b></span><span class="dot">&#9670;</span>
+    <span><b>free</b> to use</span>
+    <span class="url">sorion.pro</span>
+  </div>
+</div></body></html>
