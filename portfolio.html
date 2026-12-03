@@ -251,6 +251,7 @@
   .btn-sorare:hover { color: var(--bg); box-shadow: 0 0 30px var(--purple2); }
   .btn-sorare:hover::before { transform: translateX(0); }
 
+
   /* ── Portfolio Screen ────────────────────────────────────────── */
   #portfolio-screen { display: none; }
 
@@ -682,6 +683,12 @@
          padding: 9px 16px; cursor: pointer; transition: all .15s; }
   .tab:hover { color: var(--text); border-color: var(--border2); }
   .tab.active { color: var(--purple); border-color: var(--purple); background: var(--purple-glow); }
+  /* Teilen (03.12.2026, Vorgabe Jonas): lila Flaeche, dunkle Schrift, neben Trade History */
+  .tab-share { background: var(--purple); border: 1px solid var(--purple); border-radius: 6px; color: var(--bg);
+               font-family: 'Share Tech Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+               text-transform: uppercase; padding: 9px 18px; cursor: pointer; transition: all .15s; }
+  .tab-share:hover { box-shadow: 0 0 20px var(--purple2); }
+  .tab-share.ok { background: var(--up); border-color: var(--up); }
   .th-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; }
   table.th-table { width: 100%; border-collapse: collapse; min-width: 720px; }
   .th-table th { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
@@ -796,6 +803,7 @@
     <div class="tabs">
       <button class="tab active" id="tab-cards"  onclick="setTab('cards')">Cards</button>
       <button class="tab"        id="tab-trades" onclick="setTab('trades')">Trade History</button>
+      <button class="tab-share"  id="btn-share"  onclick="sharePortfolio()" title="Copy a link to this collection. Discord, WhatsApp and X show its top cards as a preview.">&#8599; Share</button>
     </div>
 
     <div id="view-cards">
@@ -1151,6 +1159,26 @@
     }
     el.innerHTML = `👤 viewing <b style="color:var(--text)">${esc(slug.toUpperCase())}</b>`
       + ` <a href="portfolio.html?manager=${encodeURIComponent(ownSlug)}" style="color:var(--purple);margin-left:auto">← back to my portfolio</a>`;
+  }
+
+  // ── Teilen (03.12.2026): Link mit eigener Vorschau (Top-Karten + Name) ──
+  // Die Vorschau erzeugt der Railway-Dienst sorion-discord (lib/share.mjs), weil
+  // Discord/WhatsApp/X kein JavaScript ausfuehren. Der Link leitet auf diese Seite.
+  const SHARE_BASE = 'https://sorion-discord-production.up.railway.app';
+  async function sharePortfolio() {
+    if (!currentSlug) return;
+    const link = `${SHARE_BASE}/p/${encodeURIComponent(currentSlug)}`;
+    const btn = document.getElementById('btn-share');
+    const label = btn.innerHTML;
+    const done = txt => {
+      btn.textContent = txt; btn.classList.add('ok');
+      setTimeout(() => { btn.innerHTML = label; btn.classList.remove('ok'); }, 2200);
+    };
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title: 'Sorare portfolio on SORION', url: link }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(link); done('✓ Link copied'); }
+    catch { prompt('Copy this link:', link); }
   }
 
   async function init() {
