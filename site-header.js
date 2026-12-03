@@ -30,7 +30,6 @@
     'gameweeks.html': 'Gameweek History',
     'accuracy.html': 'Accuracy',
     'profile.html': 'Account',
-    'squad.html': 'Squad Control',
     'legal.html': 'Legal & Privacy'
   };
 
