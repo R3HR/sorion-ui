@@ -4,20 +4,20 @@
 > 50,000 cards, floor prices, trends, portfolio tracking and reward thresholds per competition.
 > Not affiliated with Sorare.
 
-Updated nightly. Last build: 2026-12-03.
+Updated nightly. Last build: 2026-12-07.
 
 ## What the data covers
 
 - Card values (FMV) for Limited, Rare and Super Rare, In-Season and Classic
-- Reward thresholds across 35 completed gameweeks of the current season
+- Reward thresholds across 36 completed gameweeks of the current season
 - Accuracy of every value, measured against real manager to manager sales
 
 ## Accuracy, last 7 days
 
-- Limited In-Season: typical miss 18 percent, within 20 percent on 54 percent of sales
-- Limited Classic: typical miss 22.5 percent, within 20 percent on 45.5 percent of sales
-- Rare In-Season: typical miss 21.5 percent, within 20 percent on 47.9 percent of sales
-- Rare Classic: typical miss 22.2 percent, within 20 percent on 46.1 percent of sales
+- Limited In-Season: typical miss 20.8 percent, within 20 percent on 48.6 percent of sales
+- Limited Classic: typical miss 25 percent, within 20 percent on 42.3 percent of sales
+- Rare In-Season: typical miss 21.8 percent, within 20 percent on 47.3 percent of sales
+- Rare Classic: typical miss 23.7 percent, within 20 percent on 44.9 percent of sales
 
 ## Key pages
 
