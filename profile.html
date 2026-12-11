@@ -284,6 +284,9 @@
   }
 
   async function ensureSession() {
+    // Gemeinsame Sitzungsverwaltung aus site-header.js. Gleiches Speicherformat
+    // ({access_token, refresh_token, expires_at}) -> getSession() liest das Ergebnis.
+    if (window.SorionAuth) { const t = await SorionAuth.token(); return t ? getSession() : null; }
     let s = getSession();
     if (!s) return null;
     if (s.expires_at > Math.floor(Date.now() / 1000)) return s;

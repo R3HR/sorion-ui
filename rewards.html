@@ -371,6 +371,9 @@
   // Abgelaufenes Token erneuern, sonst antwortet die RPC mit 401 und die Seite
   // waere leer (Fund 06.09.: eingeloggt mit alter Sitzung -> keine Tabelle).
   async function authToken() {
+    // Gemeinsame Sitzungsverwaltung aus site-header.js (Sperre gegen parallele
+    // Erneuerungen, beendet tote Sitzungen + Hinweis). Code darunter = Rueckfall.
+    if (window.SorionAuth) return SorionAuth.token();
     const s = session();
     if (!s?.access_token) return null;
     try {
