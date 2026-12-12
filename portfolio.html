@@ -1691,7 +1691,7 @@
   // werden nach Punkteanteil auf die zaehlenden Karten einer Aufstellung
   // verteilt (Regel IDEA-001) und je Karten-Slug summiert — derselbe Spieler
   // kann mehrfach im Depot liegen. Geld, XP und Essence bleiben GETRENNT;
-  // neben der Essence steht ein leiser Euro-Schaetzwert (CraftLog-Kurs).
+  // neben der Essence steht ein leiser Euro-Schaetzwert (Tageswert der Startseite).
   // Laeuft im HINTERGRUND nach dem Portfolio-Aufbau und wird zwischen den
   // Seiten in localStorage gecacht (6 h) — Sorares Rate-Limit teilen wir uns
   // mit den Preis-Updatern, deshalb sequenziell mit Pause.
@@ -1798,7 +1798,7 @@
       return;
     }
 
-    essRate = await rpcJson('essence_value', {});
+    essRate = await rpcJson('essence_market_value', {});
     const stored = await rpcAuth('so5_earnings_by_card', { p_manager: slug });
     if (Array.isArray(stored)) {
       for (const r of stored) {
@@ -1845,7 +1845,7 @@
 
   // Statistik-Kachel: Summe aller Ertraege dieses Managers, getrennt nach
   // Geld / Essence (je Rarity) / XP; Hauptwert = Euro-Schaetzung (Geld +
-  // Essence zum CraftLog-Kurs; XP bleibt unbewertet).
+  // Essence zum Tageswert der Startseite; XP bleibt unbewertet).
   function updateEarnStats() {
     const box = document.getElementById('stat-earn-box');
     if (!box) return;
@@ -1882,7 +1882,7 @@
   }
 
   // Geschaetzter Euro-Wert dessen, was eine Karte in Aufstellungen erspielt hat
-  // (Essence per CraftLog-Kurs + Preisgeld; XP bleibt unbewertet — kein Markt).
+  // (Essence zum Tageswert der Startseite + Preisgeld; XP bleibt unbewertet — kein Markt).
   function earnValue(cardSlug) {
     const e = earnByCard.get(cardSlug);
     if (!e) return 0;
@@ -1919,7 +1919,7 @@
     for (const [r, n] of Object.entries(e.ess).sort((a, b) => b[1] - a[1])) {
       if (n < 0.5) continue;
       const rate = rateOf(r);
-      const est = rate ? ` <span style="color:var(--text2);opacity:.65;font-size:12px">(≈€${((Number(rate.eur_per_1k) / 1000) * n).toFixed(2)})</span>` : '';
+      const est = Number(rate?.eur_per_1k) > 0 ? ` <span style="color:var(--text2);opacity:.65;font-size:12px">(≈€${((Number(rate.eur_per_1k) / 1000) * n).toFixed(2)})</span>` : '';
       const box = r === 'rare'
         ? 'color:var(--rare);border:1px solid var(--rare);background:rgba(255,85,85,.10)'
         : 'color:var(--limited);border:1px solid rgba(255,184,48,.55);background:rgba(255,184,48,.07)';
