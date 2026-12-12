@@ -1266,7 +1266,24 @@
 
 
   /* ── Liga-Ranking (rechte Spalte) ─────────────────────────────── */
-  .top-grid { display: grid; grid-template-columns: minmax(0,1fr) 300px; gap: 14px; align-items: stretch; }
+  /* Zwei Zeilen, zwei Spalten: Kennzahlen | Essence-Wert, darunter Movers | Liga-Ranking.
+     Die Huellen .top-main und .top-side sind display:contents, damit beide Kacheln einer
+     Zeile von selbst gleich hoch sind (12.12., vorher hing das Ranking ueber die ganze Hoehe). */
+  .top-grid { display: grid; grid-template-columns: minmax(0,1fr) 300px; column-gap: 14px; row-gap: 0; align-items: stretch; }
+  .top-main, .top-side { display: contents; }
+  .top-grid > * > * { min-width: 0; }
+  .top-main .hero-stats { grid-column: 1; grid-row: 1; }
+  .ess-panel            { grid-column: 2; grid-row: 1; margin-bottom: 32px; }
+  #movers-section       { grid-column: 1; grid-row: 2; }
+  .top-side .lr-wrap    { grid-column: 2; grid-row: 2; }
+  /* Essence-Wert: drei Spalten, Farben wie die Seltenheiten */
+  .hero-stat.ess-panel { padding: 16px 8px 14px 18px; display: flex; flex-direction: column; justify-content: center; }
+  .ess-cols { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .ess-col { padding: 0 4px 0 10px; border-left: 1px solid var(--border); min-width: 0; }
+  .ess-col:first-child { padding-left: 0; border-left: none; }
+  .ess-name { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .ess-val  { font-family: 'Orbitron', monospace; font-size: 16px; font-weight: 700; color: var(--text); line-height: 1; margin: 7px 0 6px; white-space: nowrap; }
+  .ess-sub  { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--text2); white-space: nowrap; }
   /* Marktvolumen: steht ueber allen anderen Kacheln (Jonas 13.11.), weil er den
      ganzen Markt beschreibt und nicht einzelne Karten. */
   .vol-strip { margin-bottom: 14px; display: grid; grid-template-columns: minmax(220px, 320px) minmax(0, 1fr); gap: 24px; align-items: center; }
@@ -1295,7 +1312,15 @@
   .vol-prog > div { height: 100%; background: var(--purple); border-radius: 4px; }
   .vol-empty { font-family: 'Share Tech Mono', monospace; font-size: 13px; color: var(--text2); line-height: 1.6; }
   @media (max-width: 800px) { .vol-strip { grid-template-columns: 1fr; gap: 12px; } }
-  @media (max-width: 1150px) { .top-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 1150px) {
+    .top-grid { grid-template-columns: minmax(0,1fr); }
+    .top-main .hero-stats, .ess-panel, #movers-section, .top-side .lr-wrap { grid-column: 1; grid-row: auto; }
+    .top-main .hero-stats { order: 1; margin-bottom: 14px; }
+    .ess-panel            { order: 2; margin-bottom: 14px; }
+    #movers-section       { order: 3; }
+    .top-side .lr-wrap    { order: 4; }
+  }
+  @media (max-width: 600px) { .top-main .hero-stats, .ess-panel { margin-bottom: 8px; } }
   .lr-wrap { position: relative; margin-bottom: 24px; }
   .lr-panel { position: absolute; inset: 0; background: var(--surface); border: 1px solid var(--border);
               border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
@@ -1478,8 +1503,19 @@
   </div>
    </div>
 
+   <aside class="top-side">
+   <!-- Essence-Wert (12.12.): Quelle essence_market_value(), eine Zeile je Nacht -->
+   <div class="hero-stat ess-panel" id="ess-panel" title="Estimate: what cards crafted in the last 180 days are worth at today's prices, per 1,000 essence spent. A single craft can be worth far more or less.">
+     <div class="hero-stat-label">// 1,000 Essence is worth</div>
+     <div class="ess-cols" id="ess-cols">
+       <div class="ess-col"><div class="ess-name" style="color:var(--limited)">Limited</div><div class="ess-val">—</div><div class="ess-sub">&nbsp;</div></div>
+       <div class="ess-col"><div class="ess-name" style="color:var(--rare)">Rare</div><div class="ess-val">—</div><div class="ess-sub">&nbsp;</div></div>
+       <div class="ess-col"><div class="ess-name" style="color:var(--sr)">Super Rare</div><div class="ess-val">—</div><div class="ess-sub">&nbsp;</div></div>
+     </div>
+   </div>
+
    <!-- Liga-Ranking nach Gesamtwert -->
-   <aside class="lr-wrap"><div class="lr-panel">
+   <div class="lr-wrap"><div class="lr-panel">
      <div class="lr-head">
        <span style="color:var(--purple)">◆</span>
        <span class="lr-title" id="lr-title">Leagues by value</span>
@@ -1491,7 +1527,8 @@
        </span>
      </div>
      <div class="lr-body" id="lr-body"><div class="lr-empty">// loading…</div></div>
-   </div></aside>
+   </div></div>
+   </aside>
   </div>
 
   <div class="controls">
@@ -1936,6 +1973,7 @@
         [!document.querySelector('#top-movers > div'),       renderMovers],
         [!document.querySelector('#clublist option'),        populateClubs],
         [(document.getElementById('stat-total')?.textContent || '—') === '—', updateHeroStats],
+        [!essLoaded,                                         loadEssence],
         [!rows.length,                                       filterTable],
       ].filter(j => j[0]);
       jobs.forEach(j => j[1]());
@@ -2137,9 +2175,30 @@
           `<span class="vol-key" style="background:${r.color}"></span>${r.name} ${cur.v > 0 ? Math.round((cur.sc[r.key] ?? 0) / cur.v * 100) : 0}%`).join('')}</div></div>`;
   }
 
+  // Essence-Wert: erwarteter Kartenwert je 1.000 Essence, nachts in Supabase berechnet.
+  // Haengt nicht am In-Season/Classic-Schalter: gecraftet werden nur In-Season-Karten.
+  // Faellt der Nachtlauf laenger als 3 Tage aus, liefert die Funktion nichts mehr und die
+  // Kachel zeigt Striche statt einer stehengebliebenen Zahl.
+  let essLoaded = false;
+  async function loadEssence() {
+    if (essLoaded) return;
+    const data = await rpcCached('essence_market_value', {});
+    if (!Array.isArray(data)) return;
+    essLoaded = true;
+    const cols = document.querySelectorAll('#ess-cols .ess-col');
+    ['limited', 'rare', 'super_rare'].forEach((sc, i) => {
+      const e = data.find(x => x.scarcity === sc);
+      const v = e && e.eur_per_1k != null ? Number(e.eur_per_1k) : null;
+      const val = cols[i].querySelector('.ess-val'), sub = cols[i].querySelector('.ess-sub');
+      val.textContent = v == null ? '\u2014' : e.low_data ? '~\u20ac' + Math.round(v) : '\u20ac' + v.toFixed(2);
+      sub.textContent = v == null ? 'no data yet' : e.low_data ? 'few crafts' : e.crafts.toLocaleString('en-GB') + ' crafts';
+    });
+  }
+
   async function updateHeroStats() {
     const elig = eligFilter;
     loadVolume();
+    loadEssence();
     rpcCached('market_overview', { p_elig: elig }).then(ov => {
       if (!ov || eligFilter !== elig) return;
       const get = sc => ov.find(x => x.scarcity === sc);
